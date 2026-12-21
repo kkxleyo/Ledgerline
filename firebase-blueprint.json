@@ -1,0 +1,244 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account preferences and profile metadata.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Authenticated user ID matching the document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name.",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified user email address (PII, owner-only).",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "currency": {
+          "type": "string",
+          "description": "Preferred display currency code.",
+          "enum": ["USD", "EUR", "GBP", "CAD", "AUD", "JPY", "INR"],
+          "maxLength": 3
+        },
+        "sampleSeeded": {
+          "type": "boolean",
+          "description": "Whether the one-time sample budget dataset was loaded."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was last updated."
+        }
+      },
+      "required": ["uid", "displayName", "email", "currency", "sampleSeeded", "createdAt", "updatedAt"]
+    },
+    "BudgetCategory": {
+      "title": "BudgetCategory",
+      "description": "User-defined spending or income category with an optional monthly target.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Owner user ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name of the category.",
+          "minLength": 1,
+          "maxLength": 48
+        },
+        "kind": {
+          "type": "string",
+          "description": "Whether the category tracks expenses or income.",
+          "enum": ["expense", "income"],
+          "maxLength": 10
+        },
+        "monthlyLimit": {
+          "type": "number",
+          "description": "Monthly budget target amount (0 for income or unbudgeted categories)."
+        },
+        "color": {
+          "type": "string",
+          "description": "Hex color code for charts and legends.",
+          "minLength": 7,
+          "maxLength": 7,
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when category was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when category was last updated."
+        }
+      },
+      "required": ["ownerId", "name", "kind", "monthlyLimit", "color", "createdAt", "updatedAt"]
+    },
+    "Transaction": {
+      "title": "Transaction",
+      "description": "Individual income or expense entry belonging to a user and category.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Owner user ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "categoryId": {
+          "type": "string",
+          "description": "ID of the parent BudgetCategory document.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "type": {
+          "type": "string",
+          "description": "Transaction direction.",
+          "enum": ["expense", "income"],
+          "maxLength": 10
+        },
+        "amount": {
+          "type": "number",
+          "description": "Positive monetary amount."
+        },
+        "merchant": {
+          "type": "string",
+          "description": "Merchant, payee, or income source name.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional transaction memo.",
+          "maxLength": 240
+        },
+        "account": {
+          "type": "string",
+          "description": "Account used for the transaction.",
+          "enum": ["Checking", "Credit Card", "Savings", "Cash", "Investment"],
+          "maxLength": 20
+        },
+        "date": {
+          "type": "string",
+          "description": "ISO calendar date YYYY-MM-DD.",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "monthKey": {
+          "type": "string",
+          "description": "Year-month index key YYYY-MM matching date prefix.",
+          "minLength": 7,
+          "maxLength": 7,
+          "pattern": "^\\d{4}-\\d{2}$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when transaction was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when transaction was last updated."
+        }
+      },
+      "required": ["ownerId", "categoryId", "type", "amount", "merchant", "note", "account", "date", "monthKey", "createdAt", "updatedAt"]
+    },
+    "SavingsGoal": {
+      "title": "SavingsGoal",
+      "description": "Target savings milestone tracked by the user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Owner user ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Goal title.",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "targetAmount": {
+          "type": "number",
+          "description": "Positive target savings amount."
+        },
+        "currentAmount": {
+          "type": "number",
+          "description": "Current accumulated savings amount."
+        },
+        "targetDate": {
+          "type": "string",
+          "description": "Target completion date YYYY-MM-DD.",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "color": {
+          "type": "string",
+          "description": "Hex color code for charts.",
+          "minLength": 7,
+          "maxLength": 7,
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when goal was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when goal was last updated."
+        }
+      },
+      "required": ["ownerId", "name", "targetAmount", "currentAmount", "targetDate", "color", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile and currency preferences (owner-only)."
+    },
+    "/users/{userId}/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/BudgetCategory" },
+      "description": "User-owned budget and income categories."
+    },
+    "/users/{userId}/transactions/{transactionId}": {
+      "schema": { "$ref": "#/entities/Transaction" },
+      "description": "User-owned income and expense ledger entries."
+    },
+    "/users/{userId}/goals/{goalId}": {
+      "schema": { "$ref": "#/entities/SavingsGoal" },
+      "description": "User-owned savings goals."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Ledgerline",
+  "description": "Personal budget tracking dashboard with interactive spending charts, category targets, transaction ledger, and savings goals.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
